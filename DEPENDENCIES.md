@@ -31,7 +31,7 @@ Where independent implementations of the same standard exist, CI checks them aga
 ## Supply chain
 
 - Toolchains are pinned.
-- Dependencies are vendored.
+- Dependencies are [vendored](GLOSSARY.md#vendored).
 - Upstream diffs are reviewed before they're merged into a fork.
 - Releases and generated artifacts are signed, with provenance.
 

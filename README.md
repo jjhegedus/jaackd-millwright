@@ -70,6 +70,7 @@ Fork it. If your fork is better, I may join it instead of maintaining this one. 
 - [CONFORMANCE.md](CONFORMANCE.md): how conformance works and why the test is the only arbiter
 - [GOVERNANCE.md](GOVERNANCE.md): how decisions are made, recorded, and enforced
 - [DEPENDENCIES.md](DEPENDENCIES.md): how upstream code is used, forked, and kept current
+- [GLOSSARY.md](GLOSSARY.md): terms likely to be unfamiliar or misread
 
 ## License
 
