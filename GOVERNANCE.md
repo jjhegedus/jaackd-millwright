@@ -21,6 +21,16 @@ Enforced by the GitHub ruleset defined in [`.github/rulesets/protect-main.json`]
 3. Merge locally as a single signed commit that fast-forwards `main`:
 
    ```bash
+   scripts/merge-pr.sh <pr-number>               # commit summary defaults to the PR title
+   scripts/merge-pr.sh <pr-number> -m "summary"  # or give one
+   scripts/merge-pr.sh <pr-number> --dry-run     # show what would happen; push nothing
+   ```
+
+   The script shows the changes and the commit message and asks before committing. It credits every author on the branch with a `Co-Authored-By` trailer, verifies the signature before pushing, then deletes the PR branch. It handles branches in this repository only, not PRs from forks.
+
+   What it does, step by step:
+
+   ```bash
    git fetch origin
    git switch -C merge-pr origin/<branch>
    git rebase origin/main   # bring the branch up to date first; resolve any conflicts
