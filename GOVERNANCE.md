@@ -1,6 +1,55 @@
 # Governance
 
-These are the intended rules. Most of them aren't implemented yet.
+The **Current process** section describes what is enforced today. Everything after it describes the intended long-term process, most of which isn't implemented yet. The process is built up one step at a time, and each step updates the Current process section in the same change that implements it.
+
+## Current process
+
+### Rules on `main`
+
+Enforced by the GitHub ruleset defined in [`.github/rulesets/protect-main.json`](.github/rulesets/protect-main.json), with no bypass for anyone, including the owner:
+
+- **Every change arrives through a pull request.** This applies to everyone, the owner included. No approvals are required while the owner is the only reviewer.
+- **Every commit must be signed and verified.**
+- **History is linear.** No merge commits.
+- **Force pushes are blocked.**
+- **Deleting `main` is blocked.**
+
+### How a change gets in
+
+1. Make the change on a branch and open a pull request against `main`.
+2. Review the diff.
+3. Merge locally as a single signed commit that fast-forwards `main`:
+
+   ```bash
+   git fetch origin
+   git switch -C merge-pr origin/<branch>
+   git rebase origin/main   # bring the branch up to date first; resolve any conflicts
+   git reset --soft origin/main
+   git commit -S        # message: summary, then "PR #<n>" and a Co-Authored-By trailer per contributor
+   git push --force-with-lease origin HEAD:<branch>   # the PR now holds the signed commit
+   git push origin HEAD:main                          # fast-forward; GitHub marks the PR merged
+   ```
+
+The rebase matters: without it, a branch made before other changes landed would silently undo them when squashed.
+
+The GitHub merge buttons aren't used. A merge made on GitHub is signed by GitHub, not by the person accepting the change. Every commit on `main` is signed by the person who accepted it, and contributors are credited in `Co-Authored-By` trailers so authorship stays in the repo.
+
+### Repository settings as code
+
+Rulesets are defined as JSON files in [`.github/rulesets/`](.github/rulesets/), not configured by hand in the GitHub UI.
+
+- **Changing a ruleset is an ordinary change.** Edit the JSON file and go through the pull request process above. The change is reviewed, signed, and kept permanently in history.
+- **The owner applies merged rulesets.** After the change is on `main`, the owner runs `scripts/rulesets.sh apply` from a clean, up-to-date checkout of `main` whose head is a verified signed commit. The script shows what will change and asks before applying. It uses the owner's own credentials. No admin credentials are stored in CI or anywhere else.
+- **Anyone can check for drift.** `scripts/rulesets.sh check` compares the live rulesets with the committed files and reports anything missing or different. It's read-only. A CI job will run it automatically once CI exists.
+- **The GitHub UI isn't used to change rulesets.** A change made there shows up as drift.
+
+Requirements: `gh` (authenticated), `jq`, and `gpg.ssh.allowedSignersFile` configured so `git verify-commit` works.
+
+### Who can write
+
+- **Owner:** full access, subject to the rules above.
+- **Claude (GitHub App):** can push branches and open pull requests. It can't change `main` except through the process above.
+- **Everyone else:** can fork and open pull requests.
 
 ## What governance does and doesn't decide
 
